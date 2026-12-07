@@ -156,6 +156,7 @@ function ProjectArt({ category }) {
     Networking: <><span className="art-chip"><Icon name="network" size={30} /></span><div className="branch" /><div className="art-nodes"><i>VLAN</i><i>OSPF</i><i>DHCP</i></div></>,
     DevOps: <div className="art-pipeline"><i>CLIENT</i><b>→</b><i>API</i><b>→</b><i>DB</i></div>,
     IoT: <div className="art-camera"><i /><i /><i /><i /><span /><b /></div>,
+    'Web Development': <div className="art-pipeline web-pipeline"><i>SHOP</i><b>→</b><i>API</i><b>→</b><i>SELLER</i></div>,
   }
   return <div className={'project-art ' + category.toLowerCase()} aria-hidden="true">{content[category]}</div>
 }
@@ -188,7 +189,7 @@ function CaseStudy({ project, onClose }) {
   )
 }
 
-const categories = ['All', 'Networking', 'DevOps', 'IoT']
+const categories = ['All', 'Networking', 'DevOps', 'IoT', 'Web Development']
 
 function Projects() {
   const [filter, setFilter] = useState('All')

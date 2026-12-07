@@ -121,6 +121,7 @@ svg { flex: none; }
 .project-art.networking { background: radial-gradient(ellipse, #2b4925, #1b2b1b); color: #d3ffa0; }
 .project-art.devops { background: radial-gradient(ellipse, #254945, #192a2a); color: #a5f2df; }
 .project-art.iot { background: radial-gradient(ellipse, #463e28, #28261e); color: #fcecaa; }
+.project-art.web { background: radial-gradient(ellipse, #453528, #28231e); color: #ffd2a2; }
 .art-chip { background: #1c301e; border: 1px solid #769e60; padding: 6px 7px 4px; border-radius: 7px; }
 .branch { border-top: 1px solid #769e60; border-inline: 1px solid #769e60; height: 12px; width: 119px; position: relative; margin-top: 10px; }
 .branch::after { content: ''; position: absolute; inset: -11px 50% 0; width: 1px; background: #769e60; }
@@ -128,6 +129,7 @@ svg { flex: none; }
 .art-nodes i, .art-pipeline i { border: 1px solid #759d60; padding: 4px 7px; border-radius: 4px; font: normal .66rem var(--mono); background: #1c301e; }
 .art-pipeline i { padding: 9px 8px; background: #1a3332; border-color: #588f85; }
 .art-pipeline b { font: normal .9rem var(--mono); }
+.web-pipeline i { background: #38291f; border-color: #a77a4b; }
 .art-camera { width: 109px; height: 75px; position: relative; display: grid; place-items: center; }
 .art-camera i { position: absolute; width: 17px; height: 17px; border: solid currentColor; border-width: 2px 0 0 2px; border-radius: 3px 0 0; }
 .art-camera i:nth-child(1) { top: 0; left: 0; }
