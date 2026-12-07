@@ -330,7 +330,7 @@ function App() {
         <section className="section shell" id="about" aria-labelledby="about-title">
           <Reveal className="about-grid">
             <div><p className="eyebrow mono">About me</p><h2 id="about-title">Hands-On Experience in Networking and DevOps<span>.</span></h2></div>
-            <div className="about-details"><p>I’m a Network Technology undergraduate who enjoys troubleshooting hardware and software, improving system performance, and documenting solutions others can reuse. I have hands-on experience with Linux administration and automation, and I’m developing my skills in CI/CD, Docker, Kubernetes, AWS, and secure network design.</p>
+            <div className="about-details"><p>I enjoy figuring out why systems fail, improving how they run, and documenting fixes so others can reuse them. I have hands-on experience with Linux administration and automation, and I’m building my skills in CI/CD, Docker, Kubernetes, AWS, and secure network design. I’m interested in projects where I can put those skills to work and learn from the people I work with.</p>
               <div className="education"><img className="university-logo" src={asset('assets/usj-logo.png')} alt="University of Sri Jayewardenepura emblem" width="56" height="56" /><div><strong>{profile.university}</strong><p>{profile.degree}<br />{profile.faculty}</p></div></div>
             </div>
           </Reveal>
