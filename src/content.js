@@ -1,0 +1,61 @@
+export const profile = {
+  name: 'Rumeth Manmitha',
+  role: 'Networking Technology undergraduate',
+  introduction: 'I’m an ICT undergraduate interested in how networks, Linux systems and cloud infrastructure fit together. I learn by building labs, troubleshooting failures and documenting what works.',
+  university: 'University of Sri Jayewardenepura',
+  degree: 'BICT (Hons) · Networking Technology',
+  faculty: 'Faculty of Technology',
+  location: 'Sri Lanka',
+  email: 'rumethm4@gmail.com',
+  github: 'https://github.com/Rumethmanmitha001',
+  linkedin: 'https://linkedin.com/in/rumeth-manmitha',
+  cv: 'assets/ICT23877_J.G.R.Manmitha_Network Technology.pdf',
+}
+
+export const projects = [
+  {
+    id: 'hotel-network',
+    category: 'Networking',
+    status: 'Packet Tracer lab',
+    title: 'Vic Modern Hotel Network',
+    summary: 'A multi-floor hotel network with segmented departments and dynamic routing.',
+    tags: ['Packet Tracer', 'VLANs', 'OSPF'],
+    overview: 'I designed and simulated a network for a multi-floor hotel. Departmental VLANs separated traffic, inter-VLAN routing connected the required networks, and OSPF exchanged routes across the routers.',
+    implementation: 'The lab included DHCP, wireless connectivity, SSH for device management and switch port security with sticky MAC addresses.',
+    verification: 'I used connectivity tests to check that hosts could reach the required destinations. The topology can also be reviewed by checking DHCP leases, VLAN membership and learned routes.',
+    source: '',
+    demo: '',
+  },
+  {
+    id: 'url-shortener',
+    category: 'DevOps',
+    status: 'In progress',
+    title: 'URL Shortener',
+    summary: 'A URL shortener I’m using to practice taking an application from local development toward deployment.',
+    tags: ['Docker', 'Node.js', 'PostgreSQL'],
+    overview: 'I started with a React frontend and Node.js services for shortening and redirecting links, then worked on separating user and analytics functionality into services.',
+    implementation: 'The project includes a Docker-based local setup, a PostgreSQL database and a FastAPI analytics service. Kubernetes, automated CI/CD, Terraform on AWS and monitoring are roadmap milestones.',
+    verification: 'I checked the frontend-to-API flow and used PostgreSQL queries to troubleshoot account data during the database migration.',
+    source: '',
+    demo: '',
+  },
+  {
+    id: 'smart-lab',
+    category: 'IoT',
+    status: 'Academic project',
+    title: 'Smart Lab Monitoring',
+    summary: 'An academic project for lab attendance, door access and real-time alerts.',
+    tags: ['IoT', 'Computer Vision', 'Telegram'],
+    overview: 'Our project combined a camera, facial recognition and door access control for a university lab. It was designed to mark attendance and grant access to registered users.',
+    implementation: 'The system included a registration interface for capturing training photos. It also used Telegram alerts for unauthorized access and restricted-item detection.',
+    verification: 'The main scenarios for checking the system are recognizing a registered user, keeping the door locked for an unrecognized person and checking that an alert reaches Telegram.',
+    source: '',
+    demo: '',
+  },
+]
+
+export const skills = [
+  { title: 'Networking', level: 'Hands-on', icon: 'network', items: ['Cisco Packet Tracer', 'VLANs', 'OSPF', 'TCP/IP', 'DHCP', 'Switching'] },
+  { title: 'Systems & development', level: 'Hands-on', icon: 'terminal', items: ['Linux', 'Git & GitHub', 'Docker', 'Docker Compose', 'Node.js', 'PostgreSQL'] },
+  { title: 'Cloud & automation', level: 'Currently learning', icon: 'cloud', items: ['Kubernetes / k3s', 'GitHub Actions', 'Terraform', 'AWS', 'Prometheus', 'Grafana'] },
+]

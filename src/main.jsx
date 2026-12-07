@@ -1,0 +1,305 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { motion, MotionConfig, useReducedMotion } from 'motion/react'
+import '@fontsource-variable/manrope/wght.css'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import { profile, projects, skills } from './content'
+import './styles.css'
+
+const icons = {
+  code: 'M9 6 3 12l6 6m6-12 6 6-6 6',
+  arrow: 'M4 12h15m-6-6 6 6-6 6',
+  upRight: 'M5 19 19 5M8 5h11v11',
+  down: 'M12 4v15m-6-6 6 6 6-6',
+  close: 'm6 6 12 12M6 18 18 6',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  network: 'M9 3h6v5H9zm-7 13h6v5H2zm14 0h6v5h-6zM12 8v4m-7 4v-4h14v4',
+  terminal: 'M4 4h16v16H4zm3 5 3 3-3 3m6 0h4',
+  cloud: 'M5 17a4 4 0 0 1 0-8 6 6 0 0 1 11-2 5 5 0 0 1 2 10zm4 3h6',
+  pin: 'M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0zm-5 0a2 2 0 1 0-4 0 2 2 0 0 0 4 0',
+}
+
+function Icon({ name, size = 20 }) {
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icons[name]} /></svg>
+}
+
+const links = [['About', '#about'], ['Projects', '#projects'], ['Education', '#education'], ['Skills', '#skills']]
+const asset = (file) => import.meta.env.BASE_URL + file
+
+function Header() {
+  const [open, setOpen] = useState(false)
+  const menuButton = useRef(null)
+
+  function closeOnEscape(event) {
+    if (event.key === 'Escape' && open) {
+      setOpen(false)
+      menuButton.current.focus()
+    }
+  }
+
+  return (
+    <header className="site-header" onKeyDown={closeOnEscape}>
+      <div className="shell header-inner">
+        <a className="brand" href="#home" aria-label="Rumeth Manmitha, home" onClick={() => setOpen(false)}>
+          <span className="brand-mark"><Icon name="code" size={19} /></span>
+          <span>Rumeth Manmitha<span className="brand-dot">.</span></span>
+        </a>
+        <button ref={menuButton} className="menu-toggle" type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-controls="nav" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <Icon name={open ? 'close' : 'menu'} size={23} />
+        </button>
+        <nav id="nav" className={open ? 'nav is-open' : 'nav'} aria-label="Main navigation">
+          {links.map(([label, href]) => <a href={href} key={href} onClick={() => setOpen(false)}>{label}</a>)}
+          <a className="mobile-contact" href="#contact" onClick={() => setOpen(false)}>Contact <Icon name="upRight" size={15} /></a>
+        </nav>
+        <a className="header-contact" href="#contact">Contact <Icon name="upRight" size={15} /></a>
+      </div>
+    </header>
+  )
+}
+
+function Reveal({ children, className = '', delay = 0 }) {
+  const reduce = useReducedMotion()
+  return (
+    <motion.div
+      className={className}
+      initial={reduce ? false : { opacity: 0.65, y: 17 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.47, delay, ease: 'easeOut' }}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+function Hero() {
+  return (
+    <section className="hero shell" aria-labelledby="hero-title">
+      <div className="hero-copy">
+        <p className="hero-role mono hero-enter"><span className="indicator" />{profile.role}</p>
+        <h1 id="hero-title" className="hero-enter">{profile.name.split(' ')[0]}<br /><span>{profile.name.split(' ').slice(1).join(' ')}</span></h1>
+        <p className="hero-focus hero-enter">Networking, infrastructure &amp; DevOps.</p>
+        <p className="hero-intro hero-enter">{profile.introduction}</p>
+        <div className="actions hero-enter">
+          <a className="button primary" href="#projects">Explore my work <Icon name="upRight" /></a>
+          <a className="button secondary" href={profile.cv ? asset(profile.cv) : '#about'} download={profile.cv ? true : undefined}>{profile.cv ? 'Download CV' : 'About me'} <Icon name="down" size={17} /></a>
+        </div>
+      </div>
+      <figure className="portrait-card hero-enter">
+        <div className="portrait-scene">
+          <div className="portrait-grid" aria-hidden="true" />
+          <div className="orbital-frame" aria-hidden="true"><i /><i /><i /></div>
+          <span className="portrait-node node-one" aria-hidden="true" />
+          <span className="portrait-node node-two" aria-hidden="true" />
+          <span className="portrait-node node-three" aria-hidden="true" />
+          <img className="portrait" src={asset('assets/rumeth-portrait.jpg')} alt="Portrait of Rumeth Manmitha" width="1024" height="1024" fetchPriority="high" />
+        </div>
+        <figcaption className="mono"><span><Icon name="pin" size={15} /> {profile.location}</span><span>USJ · BICT UNDERGRADUATE</span></figcaption>
+      </figure>
+    </section>
+  )
+}
+
+function ProjectArt({ category }) {
+  const content = {
+    Networking: <><span className="art-chip"><Icon name="network" size={30} /></span><div className="branch" /><div className="art-nodes"><i>VLAN</i><i>OSPF</i><i>DHCP</i></div></>,
+    DevOps: <div className="art-pipeline"><i>CLIENT</i><b>→</b><i>API</i><b>→</b><i>DB</i></div>,
+    IoT: <div className="art-camera"><i /><i /><i /><i /><span /><b /></div>,
+  }
+  return <div className={'project-art ' + category.toLowerCase()} aria-hidden="true">{content[category]}</div>
+}
+
+function CaseStudy({ project, onClose }) {
+  const dialog = useRef(null)
+
+  useEffect(() => {
+    const element = dialog.current
+    if (project && !element.open) element.showModal()
+    if (!project && element.open) element.close()
+  }, [project])
+
+  return (
+    <dialog ref={dialog} className="case-dialog" aria-labelledby="case-title" onClose={onClose} onClick={(event) => { if (event.target === dialog.current) dialog.current.close() }}>
+      {project && (
+        <div className="case-body">
+          <button className="close-button" onClick={() => dialog.current.close()} aria-label="Close case study" autoFocus><Icon name="close" size={22} /></button>
+          <p className="eyebrow mono">{project.category} · {project.status}</p>
+          <h2 id="case-title">{project.title}</h2>
+          <p className="case-summary">{project.summary}</p>
+          <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+          <h3>Overview</h3><p>{project.overview}</p>
+          <h3>Implementation</h3><p>{project.implementation}</p>
+          <h3>Verification</h3><p>{project.verification}</p>
+          {(project.source || project.demo) && <div className="actions">{project.source && <a className="button secondary" href={project.source}>View source <Icon name="upRight" /></a>}{project.demo && <a className="button primary" href={project.demo}>Open demo <Icon name="upRight" /></a>}</div>}
+        </div>
+      )}
+    </dialog>
+  )
+}
+
+const categories = ['All', 'Networking', 'DevOps', 'IoT']
+
+function Projects() {
+  const [filter, setFilter] = useState('All')
+  const [selected, setSelected] = useState(null)
+  const opener = useRef(null)
+  const reduce = useReducedMotion()
+  const filtered = projects.filter(project => filter === 'All' || project.category === filter)
+
+  return (
+    <section className="section projects" id="projects" aria-labelledby="projects-title">
+      <div className="shell">
+        <Reveal className="section-heading">
+          <div><p className="eyebrow mono">Project portfolio</p><h2 id="projects-title">Selected work<span>.</span></h2></div>
+          <div className="filters" role="group" aria-label="Filter projects">
+            {categories.map(category => (
+              <button type="button" key={category} aria-pressed={filter === category} onClick={() => setFilter(category)}>{category}</button>
+            ))}
+          </div>
+        </Reveal>
+        <p className="sr-only" role="status">{filtered.length} {filtered.length === 1 ? 'project' : 'projects'} shown</p>
+        <div className="project-grid">
+          {filtered.map((project, index) => (
+            <motion.article key={project.id} className="project-card" initial={reduce ? false : { opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: reduce ? 0 : 0.34, delay: reduce ? 0 : index * 0.06 }} layout={reduce ? false : 'position'}>
+              <ProjectArt category={project.category} />
+              <div className="project-body">
+                <p className="project-meta mono"><span>{project.category}</span><span>{project.status}</span></p>
+                <h3>{project.title}</h3>
+                <p className="project-summary">{project.summary}</p>
+                <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+                <button className="case-link" type="button" aria-label={'Read case study: ' + project.title} onClick={(event) => { opener.current = event.currentTarget; setSelected(project) }}>Read case study <Icon name="upRight" size={17} /></button>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+      <CaseStudy project={selected} onClose={() => { setSelected(null); opener.current?.focus({ preventScroll: true }) }} />
+    </section>
+  )
+}
+
+function Education() {
+  const completed = [
+    ['Linux Unhatched', 'Cisco Networking Academy', 'May 2026'],
+    ['Docker (Level 1)', 'KodeKloud Engineer', 'May 2026'],
+    ['Network Addressing and Basic Troubleshooting', 'Cisco Networking Academy', 'Nov 2026'],
+    ['Security in the 6G Era', 'IEEE ComSoc, USJ', '2026'],
+  ]
+  const inProgress = [
+    ['Networking Basics', 'Cisco Networking Academy', 'Dec 2026'],
+    ['Introduction to Cybersecurity', 'Cisco Networking Academy', 'Jan 2027'],
+    ['Cisco Network Support and Security', 'Cisco Networking Academy', 'Feb 2027'],
+    ['100 Days of DevOps', 'KodeKloud Engineer', 'May 2027'],
+    ['AWS Foundation Certificate', 'Expected', 'May 2027'],
+  ]
+
+  return (
+    <section className="section education-section" id="education" aria-labelledby="education-title">
+      <div className="shell">
+        <Reveal className="education-heading">
+          <div><p className="eyebrow mono">Qualifications</p><h2 id="education-title">Education &amp; credentials<span>.</span></h2></div>
+          {profile.cv && <a className="button secondary" href={asset(profile.cv)} download>Download CV <Icon name="down" size={17} /></a>}
+        </Reveal>
+        <div className="education-grid">
+          <Reveal className="degree-card">
+            <p className="eyebrow mono">2024 – Present</p>
+            <h3>Bachelor of ICT (Honours)</h3>
+            <p className="degree-specialization">Specialization: Network Technology</p>
+            <p>{profile.university}<br />{profile.faculty}</p>
+            <div className="gpa"><strong>3.22</strong><span className="mono">/ 4.00 GPA · After 5 semesters</span></div>
+            <div className="coursework">
+              <span>Networking Essentials</span><span>Network Systems Design</span><span>Advanced Networking</span>
+              <span>Computer Security</span><span>Wireless Communication</span><span>Distributed Networks</span>
+            </div>
+          </Reveal>
+          <Reveal className="al-card" delay={0.07}>
+            <p className="eyebrow mono">G.C.E. Advanced Level · 2022</p>
+            <h3>Engineering Technology</h3>
+            <p>Mahinda Rajapakshe College, Matara</p>
+            <div className="rank-grid">
+              <div><strong>11</strong><span className="mono">District rank</span></div>
+              <div><strong>128</strong><span className="mono">Island rank</span></div>
+            </div>
+            <p className="credential-note">SFT — A · ICT — A · ET — B</p>
+            <div className="ol-result">
+              <p className="eyebrow mono">G.C.E. Ordinary Level · 2019</p>
+              <p className="credential-note">A8 · B1</p>
+            </div>
+          </Reveal>
+        </div>
+        <div className="credential-grid">
+          <Reveal className="credential-card">
+            <p className="eyebrow mono">Completed</p>
+            {completed.map(([title, issuer, date]) => <div className="credential-row" key={title}><div><strong>{title}</strong><span>{issuer}</span></div><span className="mono">{date}</span></div>)}
+          </Reveal>
+          <Reveal className="credential-card" delay={0.07}>
+            <p className="eyebrow mono">In progress</p>
+            {inProgress.map(([title, issuer, date]) => <div className="credential-row" key={title}><div><strong>{title}</strong><span>{issuer}</span></div><span className="mono">{date}</span></div>)}
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Contact() {
+  const contact = [
+    ['Email', profile.email ? 'mailto:' + profile.email : ''],
+    ['GitHub', profile.github],
+    ['LinkedIn', profile.linkedin],
+    ['Download CV', profile.cv ? asset(profile.cv) : ''],
+  ].filter(([, href]) => href)
+
+  return (
+    <section className="section contact shell" id="contact" aria-labelledby="contact-title">
+      <Reveal className="contact-card">
+        <div><p className="eyebrow mono">Internship interests</p><h2 id="contact-title">Let’s connect<span>.</span></h2>
+        <p>I’m interested in internship opportunities in networking, IT infrastructure, DevOps and cloud operations.</p></div>
+        {contact.length > 0 && <div className="actions">{contact.map(([label, href]) => <a key={label} className="button secondary" href={href} download={label === 'Download CV' ? true : undefined}>{label} <Icon name="upRight" /></a>)}</div>}
+      </Reveal>
+    </section>
+  )
+}
+
+function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <a className="skip-link" href="#main">Skip to content</a>
+      <div id="home" />
+      <Header />
+      <main id="main">
+        <Hero />
+        <div className="focus-bar"><div className="shell mono">
+          <span><Icon name="network" /> Network Engineering</span>
+          <span><Icon name="terminal" /> Linux</span>
+          <span><Icon name="cloud" /> Cloud &amp; DevOps</span>
+        </div></div>
+        <section className="section shell" id="about" aria-labelledby="about-title">
+          <Reveal className="about-grid">
+            <div><p className="eyebrow mono">About me</p><h2 id="about-title">Hands-On Experience in Networking and DevOps<span>.</span></h2></div>
+            <div className="about-details"><p>I’m a Network Technology undergraduate who enjoys troubleshooting hardware and software, improving system performance, and documenting solutions others can reuse. I have hands-on experience with Linux administration and automation, and I’m developing my skills in CI/CD, Docker, Kubernetes, AWS, and secure network design.</p>
+              <div className="education"><span className="small-icon"><Icon name="network" size={21} /></span><div><strong>{profile.university}</strong><p>{profile.degree}<br />{profile.faculty}</p></div></div>
+            </div>
+          </Reveal>
+        </section>
+        <Projects />
+        <Education />
+        <section className="section shell" id="skills" aria-labelledby="skills-title">
+          <Reveal><p className="eyebrow mono">Technical toolkit</p><h2 id="skills-title">Tools and skills<span>.</span></h2></Reveal>
+          <div className="skill-grid">{skills.map((group, index) => (
+            <Reveal className="skill-card" key={group.title} delay={index * 0.07}>
+              <span className="small-icon"><Icon name={group.icon} size={22} /></span>
+              <p className="eyebrow mono">{group.level}</p>
+              <h3>{group.title}</h3>
+              <div className="tags">{group.items.map(item => <span key={item}>{item}</span>)}</div>
+            </Reveal>
+          ))}</div>
+        </section>
+        <Contact />
+      </main>
+      <footer className="site-footer"><div className="shell"><span>© {new Date().getFullYear()} {profile.name}</span><a href="#home">Back to top <Icon name="upRight" size={16} /></a></div></footer>
+    </MotionConfig>
+  )
+}
+
+createRoot(document.getElementById('root')).render(<App />)
