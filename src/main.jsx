@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { motion, MotionConfig, useReducedMotion } from 'motion/react'
+import { motion, MotionConfig, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
 import '@fontsource-variable/manrope/wght.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import { profile, projects, skills } from './content'
@@ -25,6 +25,57 @@ function Icon({ name, size = 20 }) {
 
 const links = [['About', '#about'], ['Projects', '#projects'], ['Education', '#education'], ['Skills', '#skills']]
 const asset = (file) => import.meta.env.BASE_URL + file
+
+function CursorMotion() {
+  const reduce = useReducedMotion()
+  const pointerX = useMotionValue(-100)
+  const pointerY = useMotionValue(-100)
+  const x = useSpring(pointerX, { damping: 24, stiffness: 280, mass: 0.45 })
+  const y = useSpring(pointerY, { damping: 24, stiffness: 280, mass: 0.45 })
+  const [enabled, setEnabled] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [hovering, setHovering] = useState(false)
+
+  useEffect(() => {
+    const pointer = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const update = () => setEnabled(pointer.matches && !reduce)
+    update()
+    pointer.addEventListener('change', update)
+    return () => pointer.removeEventListener('change', update)
+  }, [reduce])
+
+  useEffect(() => {
+    if (!enabled) return
+
+    function move(event) {
+      pointerX.set(event.clientX)
+      pointerY.set(event.clientY)
+      setVisible(true)
+    }
+
+    function leave() {
+      setVisible(false)
+      setHovering(false)
+    }
+
+    function updateHover(event) {
+      setHovering(event.target instanceof Element && Boolean(event.target.closest('a, button, [role="button"]')))
+    }
+
+    window.addEventListener('pointermove', move)
+    document.addEventListener('pointerover', updateHover)
+    document.documentElement.addEventListener('pointerleave', leave)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      document.removeEventListener('pointerover', updateHover)
+      document.documentElement.removeEventListener('pointerleave', leave)
+    }
+  }, [enabled, pointerX, pointerY])
+
+  if (!enabled) return null
+
+  return <motion.div className="cursor-motion" aria-hidden="true" style={{ x, y }} animate={{ opacity: visible ? 1 : 0, scale: hovering ? 1.45 : 1 }} />
+}
 
 function Header() {
   const [open, setOpen] = useState(false)
@@ -78,7 +129,7 @@ function Hero() {
       <div className="hero-copy">
         <p className="hero-role mono hero-enter"><span className="indicator" />{profile.role}</p>
         <h1 id="hero-title" className="hero-enter">{profile.name.split(' ')[0]}<br /><span>{profile.name.split(' ').slice(1).join(' ')}</span></h1>
-        <p className="hero-focus hero-enter">Networking, infrastructure &amp; DevOps.</p>
+        <p className="hero-focus hero-enter">Networking, Infrastructure &amp; DevOps.</p>
         <p className="hero-intro hero-enter">{profile.introduction}</p>
         <div className="actions hero-enter">
           <a className="button primary" href="#projects">Explore my work <Icon name="upRight" /></a>
@@ -264,6 +315,7 @@ function Contact() {
 function App() {
   return (
     <MotionConfig reducedMotion="user">
+      <CursorMotion />
       <a className="skip-link" href="#main">Skip to content</a>
       <div id="home" />
       <Header />
@@ -278,7 +330,7 @@ function App() {
           <Reveal className="about-grid">
             <div><p className="eyebrow mono">About me</p><h2 id="about-title">Hands-On Experience in Networking and DevOps<span>.</span></h2></div>
             <div className="about-details"><p>I’m a Network Technology undergraduate who enjoys troubleshooting hardware and software, improving system performance, and documenting solutions others can reuse. I have hands-on experience with Linux administration and automation, and I’m developing my skills in CI/CD, Docker, Kubernetes, AWS, and secure network design.</p>
-              <div className="education"><span className="small-icon"><Icon name="network" size={21} /></span><div><strong>{profile.university}</strong><p>{profile.degree}<br />{profile.faculty}</p></div></div>
+              <div className="education"><img className="university-logo" src={asset('assets/usj-logo.png')} alt="University of Sri Jayewardenepura emblem" width="56" height="56" /><div><strong>{profile.university}</strong><p>{profile.degree}<br />{profile.faculty}</p></div></div>
             </div>
           </Reveal>
         </section>

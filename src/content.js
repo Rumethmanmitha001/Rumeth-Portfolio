@@ -1,9 +1,9 @@
 export const profile = {
   name: 'Rumeth Manmitha',
-  role: 'Networking Technology undergraduate',
+  role: 'Network Technology undergraduate',
   introduction: 'I’m an ICT undergraduate interested in how networks, Linux systems and cloud infrastructure fit together. I learn by building labs, troubleshooting failures and documenting what works.',
   university: 'University of Sri Jayewardenepura',
-  degree: 'BICT (Hons) · Networking Technology',
+  degree: 'BICT (Hons) · Specialized in Network Technology',
   faculty: 'Faculty of Technology',
   location: 'Sri Lanka',
   email: 'rumethm4@gmail.com',
@@ -14,16 +14,16 @@ export const profile = {
 
 export const projects = [
   {
-    id: 'hotel-network',
+    id: 'campus-network',
     category: 'Networking',
-    status: 'Packet Tracer lab',
-    title: 'Vic Modern Hotel Network',
-    summary: 'A multi-floor hotel network with segmented departments and dynamic routing.',
-    tags: ['Packet Tracer', 'VLANs', 'OSPF'],
-    overview: 'I designed and simulated a network for a multi-floor hotel. Departmental VLANs separated traffic, inter-VLAN routing connected the required networks, and OSPF exchanged routes across the routers.',
-    implementation: 'The lab included DHCP, wireless connectivity, SSH for device management and switch port security with sticky MAC addresses.',
-    verification: 'I used connectivity tests to check that hosts could reach the required destinations. The topology can also be reviewed by checking DHCP leases, VLAN membership and learned routes.',
-    source: '',
+    status: 'Personal · Packet Tracer',
+    title: 'Campus Network Infrastructure Design',
+    summary: 'A multi-campus network connecting Main and Branch campuses with departmental VLANs, a serial WAN, and centralized network services.',
+    tags: ['Cisco Packet Tracer', 'VLANs', 'RIPv2', 'DHCP', 'DNS', 'WAN'],
+    overview: 'I designed a hierarchical Core–Distribution–Access network for a Main Campus and a Branch Campus. Departmental VLANs segment administration, academic, laboratory, student, staff, server, and Wi-Fi traffic, with 802.1Q trunks carrying VLANs between switches.',
+    implementation: 'The design uses Cisco 1941 routers, multilayer and access switches, and router subinterfaces for inter-VLAN routing. A serial WAN link connects the campuses, with RIPv2 exchanging routes. Centralized DHCP, DNS, web, FTP, and email services are hosted at the Main Campus, alongside wireless access, printers, and IP phones.',
+    verification: 'The repository documents VLAN, trunk, interface, and routing checks, plus planned end-to-end tests for inter-campus connectivity and network services. Verified evidence currently includes the Branch Router learning Main Campus routes via RIP and successfully pinging the Main Campus DHCP server (5/5).',
+    source: 'https://github.com/Rumethmanmitha001/Campus-Network-Infrastructure-Design',
     demo: '',
   },
   {
@@ -55,7 +55,7 @@ export const projects = [
 ]
 
 export const skills = [
-  { title: 'Networking', level: 'Hands-on', icon: 'network', items: ['Cisco Packet Tracer', 'VLANs', 'OSPF', 'TCP/IP', 'DHCP', 'Switching'] },
+  { title: 'Networking', level: 'Hands-on', icon: 'network', items: ['Cisco Packet Tracer', 'VLANs', 'OSPF', 'TCP/IP', 'DHCP', 'Switching', 'ACLs'] },
   { title: 'Systems & development', level: 'Hands-on', icon: 'terminal', items: ['Linux', 'Git & GitHub', 'Docker', 'Docker Compose', 'Node.js', 'PostgreSQL'] },
   { title: 'Cloud & automation', level: 'Currently learning', icon: 'cloud', items: ['Kubernetes / k3s', 'GitHub Actions', 'Terraform', 'AWS', 'Prometheus', 'Grafana'] },
 ]
