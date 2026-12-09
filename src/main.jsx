@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { motion, MotionConfig, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
+import { AnimatePresence, motion, MotionConfig, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
 import '@fontsource-variable/manrope/wght.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import { profile, projects, skills } from './content'
@@ -16,6 +16,7 @@ const icons = {
   network: 'M9 3h6v5H9zm-7 13h6v5H2zm14 0h6v5h-6zM12 8v4m-7 4v-4h14v4',
   terminal: 'M4 4h16v16H4zm3 5 3 3-3 3m6 0h4',
   cloud: 'M5 17a4 4 0 0 1 0-8 6 6 0 0 1 11-2 5 5 0 0 1 2 10zm4 3h6',
+  database: 'M21 5c0 1.66-4.03 3-9 3S3 6.66 3 5s4.03-3 9-3 9 1.34 9 3zm0 0v14c0 1.66-4.03 3-9 3s-9-1.34-9-3V5m18 7c0 1.66-4.03 3-9 3s-9-1.34-9-3',
   pin: 'M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0zm-5 0a2 2 0 1 0-4 0 2 2 0 0 0 4 0',
 }
 
@@ -158,7 +159,8 @@ function ProjectArt({ category }) {
     IoT: <div className="art-camera"><i /><i /><i /><i /><span /><b /></div>,
     'Web Development': <div className="art-pipeline web-pipeline"><i>SHOP</i><b>→</b><i>API</i><b>→</b><i>SELLER</i></div>,
   }
-  return <div className={'project-art ' + category.toLowerCase()} aria-hidden="true">{content[category]}</div>
+  const artCategory = category === 'Web Development' ? 'web' : category.toLowerCase()
+  return <div className={'project-art ' + artCategory} aria-hidden="true">{content[category]}</div>
 }
 
 function CaseStudy({ project, onClose }) {
@@ -191,6 +193,76 @@ function CaseStudy({ project, onClose }) {
 
 const categories = ['All', 'Networking', 'DevOps', 'IoT', 'Web Development']
 
+function FeaturedProjects({ onSelect }) {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const reduce = useReducedMotion()
+  const [paused, setPaused] = useState(Boolean(reduce))
+  const project = projects[activeIndex]
+
+  useEffect(() => {
+    if (paused || projects.length < 2) return
+    const timer = window.setInterval(() => {
+      setActiveIndex(index => (index + 1) % projects.length)
+    }, 6000)
+    return () => window.clearInterval(timer)
+  }, [activeIndex, paused])
+
+  function move(direction) {
+    setActiveIndex(index => (index + direction + projects.length) % projects.length)
+  }
+
+  return (
+    <div className="featured-projects">
+      <div className="featured-heading">
+        <h3 className="mono">Featured projects</h3>
+        <a href={profile.github}>All repositories <Icon name="upRight" size={16} /></a>
+      </div>
+      <div
+        className="featured-card"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Featured projects"
+      >
+        <div className="featured-visual">
+          <span className="featured-index mono">PROJECT / {String(activeIndex + 1).padStart(2, '0')}</span>
+          <ProjectArt category={project.category} />
+          <span className="featured-visual-caption mono">SYSTEMS · NETWORKS · SOFTWARE</span>
+        </div>
+        <div className="featured-copy">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={project.id}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${activeIndex + 1} of ${projects.length}: ${project.title}`}
+              aria-live={paused ? 'polite' : 'off'}
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: reduce ? 0 : 0.28, ease: 'easeOut' }}
+            >
+              <p className="project-meta mono"><span>{project.category}</span><span>{project.status}</span></p>
+              <h4>{project.title}</h4>
+              <p className="featured-summary">{project.summary}</p>
+              <div className="tags">{project.tags.slice(0, 5).map(tag => <span key={tag}>{tag}</span>)}</div>
+              <div className="featured-actions">
+                <button className="case-link" type="button" onClick={() => onSelect(project)}>Read case study <Icon name="upRight" size={17} /></button>
+                {project.source && <a className="featured-repository" href={project.source}>View repository <Icon name="upRight" size={15} /></a>}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+          <div className="carousel-controls" role="group" aria-label="Featured project controls">
+            <button type="button" aria-label="Previous project" onClick={() => move(-1)}><Icon name="arrow" size={19} /></button>
+            <span className="carousel-count mono" aria-hidden="true">{activeIndex + 1} <span>/</span> {projects.length}</span>
+            <button type="button" aria-label="Next project" onClick={() => move(1)}><Icon name="arrow" size={19} /></button>
+            <button className="carousel-toggle" type="button" aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? 'Play' : 'Pause'}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function Projects() {
   const [filter, setFilter] = useState('All')
   const [selected, setSelected] = useState(null)
@@ -201,8 +273,9 @@ function Projects() {
   return (
     <section className="section projects" id="projects" aria-labelledby="projects-title">
       <div className="shell">
+        <FeaturedProjects onSelect={setSelected} />
         <Reveal className="section-heading">
-          <div><p className="eyebrow mono">Project portfolio</p><h2 id="projects-title">Selected work<span>.</span></h2></div>
+          <div><p className="eyebrow mono">Project portfolio</p><h2 id="projects-title">Explore my work<span>.</span></h2></div>
           <div className="filters" role="group" aria-label="Filter projects">
             {categories.map(category => (
               <button type="button" key={category} aria-pressed={filter === category} onClick={() => setFilter(category)}>{category}</button>

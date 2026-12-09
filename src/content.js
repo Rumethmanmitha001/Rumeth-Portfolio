@@ -68,7 +68,9 @@ export const projects = [
 ]
 
 export const skills = [
-  { title: 'Networking', level: 'Hands-on', icon: 'network', items: ['Cisco Packet Tracer', 'VLANs', 'OSPF', 'TCP/IP', 'DHCP', 'Switching', 'ACLs'] },
+  { title: 'Networking', level: 'Hands-on', icon: 'network', items: ['Cisco Packet Tracer', 'VLANs', 'OSPF', 'TCP/IP', 'DHCP', 'Switching', 'ACLs', 'STP', 'NAT'] },
   { title: 'Systems & development', level: 'Hands-on', icon: 'terminal', items: ['Linux', 'Git & GitHub', 'Docker', 'Docker Compose', 'Node.js', 'PostgreSQL'] },
+  { title: 'Web Systems & Databases', level: 'Hands-on', icon: 'database', items: ['React', 'Tailwind CSS', 'Node.js', 'Express', 'PostgreSQL', 'MongoDB', 'Prisma ORM', 'RESTful APIs'] },
   { title: 'Cloud & automation', level: 'Currently learning', icon: 'cloud', items: ['Kubernetes / k3s', 'GitHub Actions', 'Terraform', 'AWS', 'Prometheus', 'Grafana'] },
+  
 ]
