@@ -125,29 +125,111 @@ function Reveal({ children, className = '', delay = 0 }) {
 }
 
 function Hero() {
+  const reduce = useReducedMotion()
+  const canvas = useRef(null)
+
+  useEffect(() => {
+    const surface = canvas.current
+    const context = surface.getContext('2d')
+    if (!context) return
+
+    let width = 0
+    let height = 0
+    let frame = 0
+    let points = []
+
+    function resize() {
+      const bounds = surface.getBoundingClientRect()
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+      width = bounds.width
+      height = bounds.height
+      surface.width = Math.round(width * pixelRatio)
+      surface.height = Math.round(height * pixelRatio)
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
+      const count = Math.max(24, Math.round(width / 24))
+      points = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.24,
+        vy: (Math.random() - 0.5) * 0.24,
+        radius: Math.random() * 1.5 + 1,
+      }))
+      window.cancelAnimationFrame(frame)
+      draw()
+    }
+
+    function draw() {
+      context.clearRect(0, 0, width, height)
+
+      points.forEach((point, index) => {
+        if (!reduce) {
+          point.x += point.vx
+          point.y += point.vy
+          if (point.x < 0 || point.x > width) point.vx *= -1
+          if (point.y < 0 || point.y > height) point.vy *= -1
+        }
+
+        for (let otherIndex = index + 1; otherIndex < points.length; otherIndex += 1) {
+          const other = points[otherIndex]
+          const distance = Math.hypot(point.x - other.x, point.y - other.y)
+          if (distance < 145) {
+            context.beginPath()
+            context.strokeStyle = `rgba(78, 177, 220, ${(1 - distance / 145) * 0.2})`
+            context.lineWidth = 0.7
+            context.moveTo(point.x, point.y)
+            context.lineTo(other.x, other.y)
+            context.stroke()
+          }
+        }
+
+        context.beginPath()
+        context.fillStyle = index % 4 === 0 ? '#39d9c5' : '#62aaff'
+        context.globalAlpha = 0.48 + Math.sin(Date.now() / 900 + index) * 0.18
+        context.shadowBlur = 9
+        context.shadowColor = context.fillStyle
+        context.arc(point.x, point.y, point.radius, 0, Math.PI * 2)
+        context.fill()
+        context.globalAlpha = 1
+        context.shadowBlur = 0
+      })
+
+      if (!reduce) frame = window.requestAnimationFrame(draw)
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('resize', resize)
+    }
+  }, [reduce])
+
   return (
-    <section className="hero shell" aria-labelledby="hero-title">
-      <div className="hero-copy">
-        <p className="hero-role mono hero-enter"><span className="indicator" />{profile.role}</p>
-        <h1 id="hero-title" className="hero-enter">{profile.name.split(' ')[0]}<br /><span>{profile.name.split(' ').slice(1).join(' ')}</span></h1>
-        <p className="hero-focus hero-enter">Networking, Infrastructure &amp; DevOps.</p>
-        <p className="hero-intro hero-enter">{profile.introduction}</p>
-        <div className="actions hero-enter">
-          <a className="button primary" href="#projects">Explore my work <Icon name="upRight" /></a>
-          <a className="button secondary" href={profile.cv ? asset(profile.cv) : '#about'} download={profile.cv ? true : undefined}>{profile.cv ? 'Download CV' : 'About me'} <Icon name="down" size={17} /></a>
+    <section className="hero-section" aria-labelledby="hero-title">
+      <canvas ref={canvas} className="hero-network" aria-hidden="true" />
+      <div className="hero shell">
+        <div className="hero-copy">
+          <p className="hero-role mono hero-enter"><span className="indicator" />{profile.role}</p>
+          <h1 id="hero-title" className="hero-enter">{profile.name.split(' ')[0]}<br /><span>{profile.name.split(' ').slice(1).join(' ')}</span></h1>
+          <p className="hero-focus hero-enter">Networking, Infrastructure &amp; DevOps.</p>
+          <p className="hero-intro hero-enter">{profile.introduction}</p>
+          <div className="actions hero-enter">
+            <a className="button primary" href="#projects">Explore my work <Icon name="upRight" /></a>
+            <a className="button secondary" href={profile.cv ? asset(profile.cv) : '#about'} download={profile.cv ? true : undefined}>{profile.cv ? 'Download CV' : 'About me'} <Icon name="down" size={17} /></a>
+          </div>
         </div>
+        <figure className="portrait-card hero-enter">
+          <div className="portrait-scene">
+            <div className="portrait-grid" aria-hidden="true" />
+            <div className="orbital-frame" aria-hidden="true"><i /><i /><i /></div>
+            <span className="portrait-node node-one" aria-hidden="true" />
+            <span className="portrait-node node-two" aria-hidden="true" />
+            <span className="portrait-node node-three" aria-hidden="true" />
+            <img className="portrait" src={asset('assets/rumeth-portrait.jpg')} alt="Portrait of Rumeth Manmitha" width="1024" height="1024" fetchPriority="high" />
+          </div>
+          <figcaption className="mono"><span><Icon name="pin" size={15} /> {profile.location}</span><span>USJ · BICT UNDERGRADUATE</span></figcaption>
+        </figure>
       </div>
-      <figure className="portrait-card hero-enter">
-        <div className="portrait-scene">
-          <div className="portrait-grid" aria-hidden="true" />
-          <div className="orbital-frame" aria-hidden="true"><i /><i /><i /></div>
-          <span className="portrait-node node-one" aria-hidden="true" />
-          <span className="portrait-node node-two" aria-hidden="true" />
-          <span className="portrait-node node-three" aria-hidden="true" />
-          <img className="portrait" src={asset('assets/rumeth-portrait.jpg')} alt="Portrait of Rumeth Manmitha" width="1024" height="1024" fetchPriority="high" />
-        </div>
-        <figcaption className="mono"><span><Icon name="pin" size={15} /> {profile.location}</span><span>USJ · BICT UNDERGRADUATE</span></figcaption>
-      </figure>
     </section>
   )
 }
